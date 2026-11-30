@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Media HUB</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(ellipse, rgb(13, 0, 255), rgb(0, 0, 32));
+            font-family: Arial, Helvetica, sans-serif;
+            color: white;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 12px 16px;
+            background-color: rgb(0, 0, 32);
+        }
+
+        .header-conteudo {
+            width: 100%;
+            max-width: 1040px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .barra-de-pesquisa {
+            width: 100%;
+            max-width: 500px;
+            height: 36px;
+            background-color: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgb(177, 177, 177);
+            color: white;
+            padding: 0 12px;
+            border-radius: 8px;
+        }
+
+        .barra-de-pesquisa::placeholder {
+            color: rgb(150, 150, 150);
+        }
+
+        .main {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            max-width: 740px;
+        }
+
+        .fieldset {
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            border: none;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .game-title,
+        .input-url {
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgb(177, 177, 177);
+            color: white;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+
+        .game-title {
+            height: 40px;
+            font-size: larger;
+        }
+
+        .input-url {
+            height: 36px;
+        }
+
+        .genero-options {
+            min-width: 120px;
+            height: 34px;
+            background-color: rgb(0, 0, 32);
+            color: white;
+            border-radius: 6px;
+            border: 1px solid rgb(177, 177, 177);
+            padding: 4px 8px;
+        }
+
+        p {
+            color: rgb(177, 177, 177);
+        }
+
+        .imagem {
+            height: 200px;
+            width: auto;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .section-galeria {
+            background-color: rgb(0, 0, 32);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        #biblioteca {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .card-jogo {
+            width: 140px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .card-jogo:hover {
+            transform: translateY(-4px);
+            background-color: rgba(90, 140, 255, 0.35);
+        }
+
+        .titulo-card {
+            margin: 0;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-align: center;
+            word-wrap: break-word;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 15, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.ativo {
+            display: flex;
+        }
+
+        .modal-card {
+            position: relative;
+            background-color: rgb(0, 0, 42);
+            border: 1px solid rgb(37, 99, 235);
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 480px;
+            width: 100%;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+            animation: surgir 0.2s ease-out;
+        }
+
+        @keyframes surgir {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-imagem {
+            width: 150px;
+            height: 215px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .modal-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .modal-info h2 {
+            margin: 0;
+            color: white;
+            font-size: 1.4rem;
+        }
+
+        .modal-info p {
+            margin: 0;
+            color: rgb(210, 210, 210);
+            font-size: 0.95rem;
+        }
+
+        .modal-acoes {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-fechar {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: none;
+            border: none;
+            color: rgb(177, 177, 177);
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .btn-fechar:hover {
+            color: white;
+        }
+
+        .favoritos {
+            background-color: rgb(0, 0, 32);
+            border-radius: 10px;
+            min-height: 300px;
+            width: 280px;
+            padding: 20px;
+        }
+
+        #lista-favoritos {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-favorito {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(255, 255, 255, 0.06);
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .item-favorito:hover {
+            background-color: rgba(90, 140, 255, 0.25);
+        }
+
+        .item-favorito img {
+            width: 40px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .item-favorito span {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: white;
+            word-break: break-word;
+        }
+
+        .center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 16px;
+        }
+
+        footer {
+            font-size: small;
+            background-color: rgb(0, 0, 32);
+        }
+
+        #nota-game {
+            width: 90px;
+            height: 34px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgb(177, 177, 177);
+            border-radius: 6px;
+            color: white;
+            padding: 4px 8px;
+        }
+
+        #status-game {
+            width: 16px;
+            height: 16px;
+            accent-color: rgb(90, 140, 255);
+            cursor: pointer;
+            vertical-align: middle;
+        }
+
+        #btn {
+            background: linear-gradient(135deg, rgb(37, 99, 235), rgb(79, 70, 229));
+            color: white;
+            border: 1px solid rgba(147, 197, 253, 0.35);
+            border-radius: 8px;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        #btn:hover {
+            background-color: rgb(29, 78, 216);
+        }
+
+        .btn-estrela {
+            background: none;
+            border: none;
+            color: rgb(150, 150, 165);
+            font-size: 1.5rem;
+            line-height: 1;
+            padding: 2px;
+            cursor: pointer;
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-estrela:hover {
+            transform: scale(1.15);
+            color: rgb(253, 224, 71);
+        }
+
+        .btn-estrela.ativo {
+            color: rgb(250, 204, 21);
+        }
+
+        .btn-excluir {
+            background-color: rgba(220, 38, 38, 0.2);
+            color: rgb(252, 165, 165);
+            border: 1px solid rgb(239, 68, 68);
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-excluir:hover {
+            background-color: rgb(220, 38, 38);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-conteudo">
+            <h1>My Media HUB</h1>
+            <input id="barra-pesquisa" class="barra-de-pesquisa" type="text"
+                placeholder="Qual jogo você está procurando?">
+        </div>
+    </header>
+    <br>
+
+    <main class="main">
+        <div class="container">
+            <section class="section-form">
+                <form id="form-jogo">
+                    <fieldset class="fieldset">
+                        <h2>Título do Jogo</h2>
+                        <label for="titulo-game"></label>
+                        <input class="game-title" type="text" id="titulo-game" name="titulo">
+
+                        <p>URL da Imagem de Capa</p>
+                        <label for="endereco-game"></label>
+                        <input class="input-url" type="url" id="endereco-game" name="url">
+
+                        <p>Gênero</p>
+                        <label for="genero-game"></label>
+                        <select class="genero-options" name="genero" id="genero-game">
+                            <option value="acao">Ação</option>
+                            <option value="rpg">RPG</option>
+                            <option value="sci-fi">Sci-Fi</option>
+                            <option value="drama">Drama</option>
+                            <option value="outros">Outros</option>
+                        </select>
+
+                        <p>Nota de Avaliação</p>
+                        <label for="nota-game"></label>
+                        <input type="number" id="nota-game" name="avaliacao">
+
+                        <p>Status</p>
+                        <label for="status-game">Jogado</label>
+                        <input type="checkbox" id="status-game" name="status"> <br> <br>
+
+                        <button id="btn">Adicionar</button>
+                    </fieldset>
+                </form>
+            </section>
+
+            <section class="section-galeria">
+                <h2>Biblioteca</h2>
+                <div id="biblioteca"></div>
+            </section>
+        </div>
+
+        <aside class="favoritos">
+            <h2>Favoritos</h2>
+            <div id="lista-favoritos"></div>
+        </aside>
+    </main> <br>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-card">
+            <button id="fechar-modal" class="btn-fechar">&times;</button>
+            <img id="modal-img" src="" alt="" class="modal-imagem">
+            <div class="modal-info">
+                <div class="modal-header">
+                    <h2 id="modal-titulo"></h2>
+                    <button id="btn-favoritar" class="btn-estrela" type="button" aria-label="Favoritar">★</button>
+                </div>
+                <p id="modal-genero"></p>
+                <p id="modal-nota"></p>
+                <p id="modal-status"></p>
+                <div class="modal-acoes">
+                    <button id="btn-excluir" class="btn-excluir" type="button">Excluir jogo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.querySelector('#form-jogo')
+        const barraPesquisa = document.querySelector('#barra-pesquisa')
+
+        const titulo = document.querySelector('#titulo-game')
+        const url = document.querySelector('#endereco-game')
+        const genero = document.querySelector('#genero-game')
+        const avaliacao = document.querySelector('#nota-game')
+        const status = document.querySelector('#status-game')
+
+        const biblioteca = document.querySelector('#biblioteca')
+        const listaFavoritos = document.querySelector('#lista-favoritos')
+
+        let jogos = JSON.parse(localStorage.getItem('jogos')) || []
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault()
+
+            const jogo = {
+                titulo: titulo.value.trim(),
+                url: url.value.trim(),
+                genero: genero.value,
+                avaliacao: avaliacao.value,
+                status: status.checked,
+                favorito: false
+            }
+
+            jogos.push(jogo)
+            salvarEAtualizar()
+            form.reset()
+            alert('Jogo adicionado com sucesso!')
+        })
+
+        barraPesquisa.addEventListener('input', () => {
+            exibirJogos(barraPesquisa.value)
+        })
+
+        const modalOverlay = document.querySelector('#modal-overlay')
+        const fecharModal = document.querySelector('#fechar-modal')
+        const modalImg = document.querySelector('#modal-img')
+        const modalTitulo = document.querySelector('#modal-titulo')
+        const modalGenero = document.querySelector('#modal-genero')
+        const modalNota = document.querySelector('#modal-nota')
+        const modalStatus = document.querySelector('#modal-status')
+        const btnFavoritar = document.querySelector('#btn-favoritar')
+        const btnExcluir = document.querySelector('#btn-excluir')
+
+        const generosFormatados = {
+            acao: 'Ação',
+            rpg: 'RPG',
+            'sci-fi': 'Sci-Fi',
+            drama: 'Drama',
+            outros: 'Outros'
+        }
+
+        let indiceJogoAtual = null
+
+        function atualizarEstrela(isFavorito) {
+            btnFavoritar.classList.toggle('ativo', Boolean(isFavorito))
+        }
+
+        function abrirDetalhes(jogo, index) {
+            indiceJogoAtual = index
+
+            modalImg.src = jogo.url
+            modalImg.alt = jogo.titulo
+            modalTitulo.textContent = jogo.titulo
+            modalGenero.innerHTML = `<strong>Gênero:</strong> ${generosFormatados[jogo.genero] || jogo.genero}`
+            modalNota.innerHTML = `<strong>Nota:</strong> ${jogo.avaliacao ? jogo.avaliacao + '/10' : 'Sem nota'}`
+            modalStatus.innerHTML = `<strong>Status:</strong> ${jogo.status ? 'Jogado' : 'Não jogado'}`
+
+            atualizarEstrela(jogo.favorito)
+            modalOverlay.classList.add('ativo')
+        }
+
+        fecharModal.addEventListener('click', () => {
+            modalOverlay.classList.remove('ativo')
+        })
+
+        modalOverlay.addEventListener('click', (event) => {
+            if (event.target === modalOverlay) {
+                modalOverlay.classList.remove('ativo')
+            }
+        })
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                modalOverlay.classList.remove('ativo')
+            }
+        })
+
+        btnFavoritar.addEventListener('click', () => {
+            if (indiceJogoAtual === null) return
+
+            jogos[indiceJogoAtual].favorito = !jogos[indiceJogoAtual].favorito
+            atualizarEstrela(jogos[indiceJogoAtual].favorito)
+            salvarEAtualizar()
+        })
+
+        btnExcluir.addEventListener('click', () => {
+            if (indiceJogoAtual === null) return
+
+            jogos.splice(indiceJogoAtual, 1)
+            indiceJogoAtual = null
+            modalOverlay.classList.remove('ativo')
+            salvarEAtualizar()
+        })
+
+        function salvarEAtualizar() {
+            localStorage.setItem('jogos', JSON.stringify(jogos))
+            exibirJogos(barraPesquisa.value)
+            exibirFavoritos()
+        }
+
+        function exibirJogos(filtro = '') {
+            biblioteca.innerHTML = ''
+            const termo = filtro.trim().toLowerCase()
+
+            const jogosFiltrados = jogos
+                .map((jogo, index) => ({ jogo, index }))
+                .filter(({ jogo }) => {
+                    const nomeGenero = (generosFormatados[jogo.genero] || jogo.genero).toLowerCase()
+                    return jogo.titulo.toLowerCase().includes(termo) || nomeGenero.includes(termo)
+                })
+
+            if (jogosFiltrados.length === 0) {
+                biblioteca.innerHTML = '<p>Nenhum jogo encontrado.</p>'
+                return
+            }
+
+            jogosFiltrados.forEach(({ jogo, index }) => {
+                const card = document.createElement('div')
+                card.classList.add('card-jogo')
+
+                const imagem = document.createElement('img')
+                imagem.src = jogo.url
+                imagem.alt = jogo.titulo
+                imagem.classList.add('imagem')
+
+                const tituloJogo = document.createElement('p')
+                tituloJogo.textContent = jogo.titulo
+                tituloJogo.classList.add('titulo-card')
+
+                card.addEventListener('click', () => abrirDetalhes(jogo, index))
+
+                card.appendChild(imagem)
+                card.appendChild(tituloJogo)
+                biblioteca.appendChild(card)
+            })
+        }
+
+        function exibirFavoritos() {
+            listaFavoritos.innerHTML = ''
+
+            const favoritos = jogos
+                .map((jogo, index) => ({ jogo, index }))
+                .filter(({ jogo }) => jogo.favorito)
+
+            if (favoritos.length === 0) {
+                listaFavoritos.innerHTML = '<p>Nenhum favorito adicionado.</p>'
+                return
+            }
+
+            favoritos.forEach(({ jogo, index }) => {
+                const item = document.createElement('div')
+                item.classList.add('item-favorito')
+
+                const img = document.createElement('img')
+                img.src = jogo.url
+                img.alt = jogo.titulo
+
+                const nome = document.createElement('span')
+                nome.textContent = jogo.titulo
+
+                item.addEventListener('click', () => abrirDetalhes(jogo, index))
+
+                item.appendChild(img)
+                item.appendChild(nome)
+                listaFavoritos.appendChild(item)
+            })
+        }
+
+        exibirJogos()
+        exibirFavoritos()
+    </script>
+
+    <footer class="center">
+        <p>Projeto desenvolvido com o objetivo de organizar, explorar e apresentar informações sobre diversos jogos.</p>
+        <p><strong>Desenvolvedor:</strong> Gabriel Ferreira</p>
+        <p>&copy; 2026 MyMedia HUB. Todos os direitos reservados.</p>
+    </footer>
+</body>
+
+</html>
